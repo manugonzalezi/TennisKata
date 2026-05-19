@@ -1,70 +1,102 @@
+import { IPlayer, Player } from './player';
 import { TennisGame } from './TennisGame';
 
 export class TennisGame1 implements TennisGame {
-  private m_score1: number = 0;
-  private m_score2: number = 0;
-  private player1Name: string;
-  private player2Name: string;
+  private player1: IPlayer;
+  private player2: IPlayer;
 
   constructor(player1Name: string, player2Name: string) {
-    this.player1Name = player1Name;
-    this.player2Name = player2Name;
+    this.player1 = new Player(player1Name);
+    this.player2 = new Player(player2Name);
   }
 
+  /**
+   * Adds a point to a scoring player
+   * @param playerName of the scoring player
+   */
   wonPoint(playerName: string): void {
-    if (playerName === 'player1')
-      this.m_score1 += 1;
-    else
-      this.m_score2 += 1;
+    if (playerName === this.player1.name) {
+      this.player1.score += 1;
+    } else {
+      this.player2.score += 1;
+    }
   }
 
+  /**
+   * Form and @returns the complex string for the scoring state
+   */
   getScore(): string {
-    let score: string = '';
-    let tempScore: number = 0;
-    if (this.m_score1 === this.m_score2) {
-      switch (this.m_score1) {
-        case 0:
-          score = 'Love-All';
-          break;
-        case 1:
-          score = 'Fifteen-All';
-          break;
-        case 2:
-          score = 'Thirty-All';
-          break;
-        default:
-          score = 'Deuce';
-          break;
+    if (this.player1.score === this.player2.score) {
+      return this.getDrawScore(this.player1.score);
+    }
+    if (this.player1.score >= 4 || this.player2.score >= 4) {
+      return this.getLateScore();
+    }
+    return this.getFullEarlyScore();
+  }
 
-      }
+  /**
+   * Forms the score description for a draw
+   * @param score, the single value for both players
+   * @returns the formed description
+   */
+  private getDrawScore(score: number): string {
+    switch (score) {
+      case 0:
+        return 'Love-All';
+      case 1:
+        return 'Fifteen-All';
+      case 2:
+        return 'Thirty-All';
+      default:
+        return 'Deuce';
     }
-    else if (this.m_score1 >= 4 || this.m_score2 >= 4) {
-      const minusResult: number = this.m_score1 - this.m_score2;
-      if (minusResult === 1) score = 'Advantage player1';
-      else if (minusResult === -1) score = 'Advantage player2';
-      else if (minusResult >= 2) score = 'Win for player1';
-      else score = 'Win for player2';
+  }
+
+  /**
+   * Forms the score description for a lat game situation
+   * @param score of both players
+   * @returns the formed description
+   */
+  private getLateScore(): string {
+    const scoreDifference: number = this.player1.score - this.player2.score;
+    if (scoreDifference === 1) {
+      return `Advantage ${this.player1.name}`;
     }
-    else {
-      for (let i = 1; i < 3; i++) {
-        if (i === 1) tempScore = this.m_score1;
-        else { score += '-'; tempScore = this.m_score2; }
-        switch (tempScore) {
-          case 0:
-            score += 'Love';
-            break;
-          case 1:
-            score += 'Fifteen';
-            break;
-          case 2:
-            score += 'Thirty';
-            break;
-          case 3:
-            score += 'Forty';
-            break;
-        }
-      }
+    if (scoreDifference === -1) {
+      return `Advantage ${this.player2.name}`;
     }
-    return score;
+    if (scoreDifference >= 2) {
+      return `Win for ${this.player1.name}`;
+    }
+    return `Win for ${this.player2.name}`;
+  }
+
+  /**
+   * Form the full score description for non-draw non-advantage situations
+   * @returns the concatenation of player score descriptions
+   */
+  private getFullEarlyScore(): string {
+    const player1Description = this.getEarlyScoreDescription(this.player1.score);
+    const player2Description = this.getEarlyScoreDescription(this.player2.score);
+    return `${player1Description}-${player2Description}`;
+  }
+
+  /**
+   * Assign the score description for a single player in non-draw non-advantage situations
+   * @param score of a player
+   * @returns score description
+   */
+  private getEarlyScoreDescription(score: number): string {
+    switch (score) {
+      case 0:
+        return 'Love';
+      case 1:
+        return 'Fifteen';
+      case 2:
+        return 'Thirty';
+      default:
+        return 'Forty';
+    }
   }
 }
